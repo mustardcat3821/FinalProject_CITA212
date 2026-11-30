@@ -536,7 +536,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 1, g: 1, b: 1, a: 0}
+  m_BackGroundColor: {r: 0.5378545, g: 0.62572503, b: 0.6603774, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -814,21 +814,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2029223571608448721, guid: c90f7f18d62d5534abe8be275f2c73f5, type: 3}
-      propertyPath: deathKick.y
-      value: 5
-      objectReference: {fileID: 0}
     - target: {fileID: 7186185005983206809, guid: c90f7f18d62d5534abe8be275f2c73f5, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 7515043766593627688, guid: c90f7f18d62d5534abe8be275f2c73f5, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7515043766593627688, guid: c90f7f18d62d5534abe8be275f2c73f5, type: 3}
-      propertyPath: m_SortingLayerID
-      value: -371760141
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -9,6 +9,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float diveSpeed = 10f;
     [SerializeField] AudioClip deathSFX;
     [SerializeField] AudioClip jumpSFX;
+    [SerializeField] ParticleSystem particleSystem;
     [SerializeField] Vector2 deathKick = new Vector2(0f, 5f);
 
     bool isAlive = true;
@@ -70,6 +71,7 @@ public class PlayerMovement : MonoBehaviour
         if (feetCollider.IsTouchingLayers(LayerMask.GetMask("Ground")))
         {
             myAnimator.SetBool("isRunning", hasHorizontalSpeed);
+            particleSystem.Play();
         }
     }
 
@@ -109,6 +111,7 @@ public class PlayerMovement : MonoBehaviour
 
         AudioSource.PlayClipAtPoint(jumpSFX, myBoxCollider.transform.position);
         myAnimator.SetBool("isJumping", true);
+        particleSystem.Stop();
     }
 
     void FlipSprite()
@@ -140,6 +143,7 @@ public class PlayerMovement : MonoBehaviour
         myAnimator.SetBool("isJumping", false);
         myAnimator.SetBool("isRunning", false);
         myAnimator.SetTrigger("Dying");
+        particleSystem.Stop();
 
         AudioSource.PlayClipAtPoint(deathSFX, myBoxCollider.transform.position);
 
