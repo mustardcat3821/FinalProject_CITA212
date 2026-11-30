@@ -586,7 +586,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.794578, y: 0.78069216, z: -10}
+  m_LocalPosition: {x: -7.794578, y: -0.36, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -780,7 +780,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1996629468749832613, guid: c90f7f18d62d5534abe8be275f2c73f5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.78069216
+      value: -0.36
       objectReference: {fileID: 0}
     - target: {fileID: 1996629468749832613, guid: c90f7f18d62d5534abe8be275f2c73f5, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1203,7 +1203,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1196757653}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: LevelGeometry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1517,11 +1517,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5313888842734080495, guid: 99b6e42739e4d204a93dcda596899ba5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.8576827
+      value: 0.7169906
       objectReference: {fileID: 0}
     - target: {fileID: 5313888842734080495, guid: 99b6e42739e4d204a93dcda596899ba5, type: 3}
       propertyPath: m_LocalPosition.z
       value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6359355243602096952, guid: 99b6e42739e4d204a93dcda596899ba5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.7169906
       objectReference: {fileID: 0}
     - target: {fileID: 7789693595543286461, guid: 99b6e42739e4d204a93dcda596899ba5, type: 3}
       propertyPath: AnimatedTarget
