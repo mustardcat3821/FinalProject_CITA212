@@ -1,23 +1,32 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class ScenePersist : MonoBehaviour
 {
-    [SerializeField] string[] destroyOnScenes = { "Game Over Screen" };
+    string originalSceneName;
 
     void Awake()
     {
-        int numScenePersist = FindObjectsByType<ScenePersist>(FindObjectsSortMode.None).Length;
+        originalSceneName = gameObject.scene.name;
 
-        if (numScenePersist > 1)
+        ScenePersist[] scenePersists = FindObjectsByType<ScenePersist>(FindObjectsSortMode.None);
+
+        foreach (ScenePersist scenePersist in scenePersists)
         {
-            Destroy(gameObject);
+            if (scenePersist == this) { continue; }
+
+            if (scenePersist.originalSceneName == originalSceneName)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            else
+            {
+                Destroy(scenePersist.gameObject);
+            }
         }
-        else
-        {
-            DontDestroyOnLoad(gameObject);
-        }
+
+        DontDestroyOnLoad(gameObject);
     }
 
     void OnEnable()
@@ -30,25 +39,11 @@ public class ScenePersist : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
-    void Start()
-    {
-        CheckScene(SceneManager.GetActiveScene().name);
-    }
-
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        CheckScene(scene.name);
-    }
-
-    void CheckScene(string sceneName)
-    {
-        foreach (string name in destroyOnScenes)
+        if (scene.name != originalSceneName)
         {
-            if (sceneName == name)
-            {
-                Destroy(gameObject);
-                return;
-            }
+            Destroy(gameObject);
         }
     }
 
