@@ -7,8 +7,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float jumpSpeed = 7f;
     [SerializeField] float groundPoundSpeed = 15f;
+    [SerializeField] float groundPoundStartup = 0.35f;
     [SerializeField] float diveSpeed = 5f;
-    [SerializeField] float diveDuration = 0.25f;
 
     [Header("Allowed Moves")]
     [SerializeField] bool canWalk = true;
@@ -23,10 +23,10 @@ public class PlayerMovement : MonoBehaviour
 
     bool isAlive = true;
     bool isGroundPounding = false;
-    bool hasDived = false;
-    bool isSprinting = false;
+    bool isDiving = false;
 
-    float diveTimeLeft = 0f;
+    float gravityScaleAtStart;
+    float groundPoundTimeLeft = 0f;
     float diveDirection = 1f;
 
     Vector2 moveInput;
@@ -45,19 +45,21 @@ public class PlayerMovement : MonoBehaviour
         feetCollider = GetComponent<CircleCollider2D>();
         myBoxCollider = GetComponent<BoxCollider2D>();
         myParticles = GetComponent<ParticleSystem>();
+
+        gravityScaleAtStart = myRigidBody.gravityScale;
     }
 
     void Update()
     {
-        if (diveTimeLeft > 0f)
-        {
-            diveTimeLeft -= Time.deltaTime;
-        }
-
-        CheckLanding();
-        Run();
         FlipSprite();
         HandleParticle();
+    }
+
+    void FixedUpdate()
+    {
+        CheckLanding();
+        HandleGroundPound();
+        Run();
     }
 
     public void OnMove(InputValue value)
@@ -67,7 +69,10 @@ public class PlayerMovement : MonoBehaviour
 
     public void OnJump(InputValue value)
     {
-        if (!isAlive || !canJump || !value.isPressed) { return; }
+        if (!isAlive || !canJump || isDiving || isGroundPounding || !value.isPressed)
+        {
+            return;
+        }
 
         if (!feetCollider.IsTouchingLayers(LayerMask.GetMask("Ground")))
         {
@@ -81,17 +86,15 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!isAlive) { return; }
 
-        float currentSpeed = isSprinting ? moveSpeed * 1.5f : moveSpeed;
         float horizontalSpeed = 0f;
 
-        if (canWalk)
+        if (isDiving)
         {
-            horizontalSpeed = moveInput.x * currentSpeed;
+            horizontalSpeed = diveDirection * diveSpeed;
         }
-
-        if (diveTimeLeft > 0f)
+        else if (canWalk && !isGroundPounding)
         {
-            horizontalSpeed += diveDirection * diveSpeed;
+            horizontalSpeed = moveInput.x * moveSpeed;
         }
 
         Vector2 playerVelocity = new Vector2(horizontalSpeed, myRigidBody.linearVelocity.y);
@@ -101,24 +104,13 @@ public class PlayerMovement : MonoBehaviour
 
         if (feetCollider.IsTouchingLayers(LayerMask.GetMask("Ground")))
         {
-            myAnimator.SetBool("isRunning", canWalk && hasHorizontalSpeed);
+            myAnimator.SetBool("isRunning", canWalk && !isDiving && !isGroundPounding && hasHorizontalSpeed);
         }
-    }
-
-    public void OnSprint(InputValue value)
-    {
-        if (!isAlive || !canWalk)
-        {
-            isSprinting = false;
-            return;
-        }
-
-        isSprinting = value.isPressed;
     }
 
     public void OnGroundPound(InputValue value)
     {
-        if (!isAlive || !canGroundPound || isGroundPounding || !value.isPressed)
+        if (!isAlive || !canGroundPound || isGroundPounding || isDiving || !value.isPressed)
         {
             return;
         }
@@ -129,15 +121,53 @@ public class PlayerMovement : MonoBehaviour
         }
 
         isGroundPounding = true;
-        diveTimeLeft = 0f;
+        groundPoundTimeLeft = groundPoundStartup;
 
-        myRigidBody.linearVelocity = new Vector2(0f, -groundPoundSpeed);
+        myRigidBody.gravityScale = 0f;
+        myRigidBody.linearVelocity = Vector2.zero;
+
         myAnimator.SetBool("isRunning", false);
+
+        if (groundPoundTimeLeft <= 0f)
+        {
+            myRigidBody.gravityScale = gravityScaleAtStart;
+            myRigidBody.linearVelocity = new Vector2(0f, -groundPoundSpeed);
+        }
+    }
+
+    void HandleGroundPound()
+    {
+        if (!isAlive || !isGroundPounding) { return; }
+
+        if (groundPoundTimeLeft > 0f)
+        {
+            groundPoundTimeLeft -= Time.fixedDeltaTime;
+
+            myRigidBody.linearVelocity = Vector2.zero;
+
+            if (groundPoundTimeLeft <= 0f)
+            {
+                groundPoundTimeLeft = 0f;
+
+                myRigidBody.gravityScale = gravityScaleAtStart;
+                myRigidBody.linearVelocity = new Vector2(0f, -groundPoundSpeed);
+            }
+        }
+    }
+
+    void StopGroundPound()
+    {
+        if (!isGroundPounding) { return; }
+
+        isGroundPounding = false;
+        groundPoundTimeLeft = 0f;
+
+        myRigidBody.gravityScale = gravityScaleAtStart;
     }
 
     public void OnDive(InputValue value)
     {
-        if (!isAlive || !canDive || hasDived || !value.isPressed)
+        if (!isAlive || !canDive || isDiving || !value.isPressed)
         {
             return;
         }
@@ -147,11 +177,10 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        hasDived = true;
-        isGroundPounding = false;
+        StopGroundPound();
 
+        isDiving = true;
         diveDirection = mySpriteRenderer.flipX ? -1f : 1f;
-        diveTimeLeft = diveDuration;
 
         myRigidBody.linearVelocity = new Vector2(diveDirection * diveSpeed, jumpSpeed * 0.5f);
         myAnimator.SetBool("isRunning", false);
@@ -173,6 +202,8 @@ public class PlayerMovement : MonoBehaviour
 
     void FlipSprite()
     {
+        if (isDiving || isGroundPounding) { return; }
+
         if (Mathf.Abs(myRigidBody.linearVelocity.x) > Mathf.Epsilon)
         {
             mySpriteRenderer.flipX = myRigidBody.linearVelocity.x < 0f;
@@ -193,10 +224,9 @@ public class PlayerMovement : MonoBehaviour
         if (!isAlive) { return; }
 
         isAlive = false;
-        isGroundPounding = false;
-        hasDived = false;
-        isSprinting = false;
-        diveTimeLeft = 0f;
+        isDiving = false;
+
+        StopGroundPound();
 
         myAnimator.SetBool("isJumping", false);
         myAnimator.SetBool("isRunning", false);
@@ -223,9 +253,9 @@ public class PlayerMovement : MonoBehaviour
         if (feetCollider.IsTouchingLayers(LayerMask.GetMask("Ground")) &&
             myRigidBody.linearVelocity.y <= 0f)
         {
-            isGroundPounding = false;
-            hasDived = false;
-            diveTimeLeft = 0f;
+            StopGroundPound();
+
+            isDiving = false;
 
             myAnimator.SetBool("isJumping", false);
         }
@@ -238,7 +268,7 @@ public class PlayerMovement : MonoBehaviour
         bool isMoving = Mathf.Abs(myRigidBody.linearVelocity.x) >= 1f;
         bool isGrounded = feetCollider.IsTouchingLayers(LayerMask.GetMask("Ground"));
 
-        if (isAlive && isGrounded && canWalk && isMoving)
+        if (isAlive && isGrounded && canWalk && !isDiving && !isGroundPounding && isMoving)
         {
             if (!myParticles.isPlaying)
             {

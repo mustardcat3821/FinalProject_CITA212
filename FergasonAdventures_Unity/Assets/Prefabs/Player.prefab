@@ -194,16 +194,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
   jumpSpeed: 7
-  groundPoundSpeed: 25
-  diveSpeed: 5
-  diveDuration: 1
+  groundPoundSpeed: 15
+  groundPoundStartup: 0.35
+  diveSpeed: 8
   canWalk: 1
   canJump: 1
   canGroundPound: 1
   canDive: 1
   deathSFX: {fileID: 8300000, guid: 6943f8e27d46cb64f88632e5e14fd4f1, type: 3}
   jumpSFX: {fileID: 8300000, guid: 11ab05db5dacdfe41827b1a64176a735, type: 3}
-  deathKick: {x: 0, y: 10}
+  deathKick: {x: 0, y: 7.5}
 --- !u!82 &4390542068887271957
 AudioSource:
   m_ObjectHideFlags: 0
