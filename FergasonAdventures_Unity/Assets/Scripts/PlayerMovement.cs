@@ -232,6 +232,8 @@ public class PlayerMovement : MonoBehaviour
         myAnimator.SetBool("isRunning", false);
         myAnimator.SetTrigger("Dying");
 
+        GetComponent<SpriteRenderer>().flipY = true;
+
         AudioSource.PlayClipAtPoint(deathSFX, myBoxCollider.transform.position);
 
         myRigidBody.linearVelocity = deathKick;
